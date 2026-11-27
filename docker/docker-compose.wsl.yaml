@@ -18,5 +18,6 @@ services:
       - PULSE_SERVER=/mnt/wslg/PulseServer
       - LD_LIBRARY_PATH=/usr/lib/wsl/lib
       - GALLIUM_DRIVER=d3d12             # OpenGL pela GPU do Windows (Mesa + DirectX 12)
+      - MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA
       # Se o Gazebo abrir com tela preta ou travar, descomente para desenhar pela CPU:
       # - LIBGL_ALWAYS_SOFTWARE=1
