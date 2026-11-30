@@ -525,7 +525,7 @@ cd ~/workshop_ws/src/workshop/robo_description/urdf
 xacro robo.urdf.xacro > /tmp/robo.urdf
 gz sdf -p /tmp/robo.urdf | less          # compare com o seu building_robot.sdf
 
-ros2 run robot_state_publisher robot_state_publisher --ros-args -p robot_description:="$(xacro robo.urdf.xacro)"   # terminal 1
+ros2 run robot_state_publisher robot_state_publisher --ros-args -p robot_description:="'$(xacro robo.urdf.xacro)'"   # terminal 1
 ros2 run joint_state_publisher_gui joint_state_publisher_gui                                                      # terminal 2
 rviz2                                                                                                             # terminal 3
 ```
