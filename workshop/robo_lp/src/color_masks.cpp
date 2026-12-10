@@ -45,8 +45,10 @@ public:
       mask_pubs_[cortop] = create_publisher<sensor_msgs::msg::Image>("/vision/mask/"+ cortop , 10);
 
     }
+
     // TODO 2: assinar "/camera/image_raw" com rclcpp::SensorDataQoS(), chamando on_image(msg).
     //   O callback recebe sensor_msgs::msg::Image::ConstSharedPtr.
+    sub_ = create_subscription<sensor_msgs::msg::Image>("/camera/image_raw", rclcpp::SensorDataQoS(), [this](sensor_msgs::msg::Image::ConstSharedPtr msg){on_image(msg);});
   }
 
 private:
