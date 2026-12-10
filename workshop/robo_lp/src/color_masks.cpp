@@ -38,7 +38,13 @@ public:
 
     // TODO 1: para cada cor, criar em mask_pubs_[cor] um publisher de sensor_msgs::msg::Image
     //   no tópico "/vision/mask/" + cor, com fila de 10.
+    std::pair<std::string, std::vector<int64_t>> vCor = {};
+    for (int i = 0; i < 4; i++){
+       vCor = kCoresPadrao[i];
+      std::string cortop = vCor.first;
+      mask_pubs_[cortop] = create_publisher<sensor_msgs::msg::Image>("/vision/mask/"+ cortop , 10);
 
+    }
     // TODO 2: assinar "/camera/image_raw" com rclcpp::SensorDataQoS(), chamando on_image(msg).
     //   O callback recebe sensor_msgs::msg::Image::ConstSharedPtr.
   }
