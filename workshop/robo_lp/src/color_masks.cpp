@@ -100,6 +100,14 @@ private:
       mask_pubs_[cor] ->publish(msgpub);
       // TODO 7 (extensão): contar os pixels brancos com cv::countNonZero(mask) e, se n > 0,
       //   acrescentar em pixels o texto "<cor>: <n> px" (separado por vírgula).
+      int n = cv::countNonZero(mask);
+      if (n>0){
+          std::string numpixel = cor + ": " + std::to_string(n) + " px" ;
+      if (pixels.length()>0){
+          pixels += ", ";
+      }
+      pixels += numpixel;
+      }
     }
 
     if (!pixels.empty()) {
