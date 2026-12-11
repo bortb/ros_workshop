@@ -133,14 +133,27 @@ private:
         const cv::Rect & r = a.caixa;
         // TODO 8: para cada cilindro achado:
         //   a) montar um vision_msgs::msg::Detection2D d: d.header = img->header, d.id = cor,
+        vision_msgs::msg::Detection2D d; 
+        d.header = img->header;
+        d.id = cor ;
         //      uma vision_msgs::msg::ObjectHypothesisWithPose hip com hip.hypothesis.class_id = cor
+        vision_msgs::msg::ObjectHypothesisWithPose hip;
+        hip.hypothesis.class_id = cor ;
         //      e hip.hypothesis.score = 1.0 em d.results; a caixa em d.bbox (o centro da caixa em
+        hip.hypothesis.score = 1.0 ;
+        d.results.push_back(hip);
         //      d.bbox.center.position.x/.y, a largura e a altura em d.bbox.size_x/size_y).
         //      Acrescente d em deteccoes.detections.
+        d.bbox.center.position.x = r.x + r.width / 2.0;   // canto x + metade da largura
+        d.bbox.center.position.y = r.y + r.height / 2.0;   // canto y + metade da altura
+        d.bbox.size_x = r.width ;                          // largura
+        d.bbox.size_y = r.height ;                          // altura
+         deteccoes.detections.push_back(d);
         //   b) desenhar em anotada: cv::rectangle(anotada, r, desenho, 2) e um cv::circle de raio 4,
         //      preenchido (-1), no centroide (a.cx, a.cy).
+        cv::rectangle(anotada, r, desenho, 2);
+        cv::circle (anotada, cv::Point(a.cx, a.cy), 4 , desenho , -1);
         std::string rotulo = cor;
-        (void)r;
 
         // TODO 9 (extensão): com fx_ e cx0_ (do camera_info), o ângulo do cilindro em relação ao
         //   eixo da câmera é atan2(cx0_ - a.cx, fx_) (positivo à esquerda, como o yaw do robô).
@@ -153,6 +166,8 @@ private:
 
     // TODO 8 (continuação): publicar deteccoes em det_pub_ e a imagem anotada em img_pub_:
     //   *cv_bridge::CvImage(img->header, "bgr8", anotada).toImageMsg()
+    det_pub_ -> publish (deteccoes);
+    img_pub_ -> publish (*cv_bridge::CvImage(img->header, "bgr8", anotada).toImageMsg());
 
     if (!resumo.empty()) {
       RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 2000, "cilindros: %s", resumo.c_str());
