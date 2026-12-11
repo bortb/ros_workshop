@@ -51,14 +51,29 @@ public:
 
     // TODO 1: criar det_pub_ (Detection2DArray em "/vision/detections") e img_pub_
     //   (Image em "/vision/annotated"), os dois com fila de 10.
+    det_pub_ = create_publisher <vision_msgs::msg::Detection2DArray>("/vision/detections",10);
+    img_pub_ = create_publisher <sensor_msgs::msg::Image>("/vision/annotated",10);
+
+    //----------------------------------------------------------------------------------------
 
     // TODO 2: casar a imagem com as quatro máscaras do mesmo instante (mesmo header.stamp).
+    
     //   a) img_sub_.subscribe(this, "/camera/image_raw", rmw_qos_profile_sensor_data);
+    img_sub_.subscribe(this, "/camera/image_raw", rmw_qos_profile_sensor_data);
+
     //      e mask_sub_[i].subscribe(...) com "/vision/mask/" + kCores[i], para i de 0 a 3.
+    for (int i=0 ; i<4 ; i++){
+    mask_sub_[i].subscribe(this, "/vision/mask/" + kCores[i], rmw_qos_profile_sensor_data);
+    }
+
     //   b) sync_ = std::make_shared<Sync>(img_sub_, mask_sub_[0], ..., mask_sub_[3], 10);
-    //   c) sync_->registerCallback(std::bind(&CylinderDetector::on_sync, this,
-    //        std::placeholders::_1, ..., std::placeholders::_5));
+    sync_ = std::make_shared<Sync>(img_sub_, mask_sub_[0], mask_sub_[1], mask_sub_[2], mask_sub_[3], 10);
+
+    //   c) sync_->registerCallback(std::bind(&CylinderDetector::on_sync, this, std::placeholders::_1, ..., std::placeholders::_5));
+    sync_->registerCallback(std::bind(&CylinderDetector::on_sync, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4, std::placeholders::_5));       
     //   on_sync só é chamado quando chegam as 5 mensagens com o mesmo instante.
+
+    //----------------------------------------------------------------------------------------
 
     // TODO 9 (extensão): assinar "/camera/camera_info" (sensor_msgs::msg::CameraInfo) com
     //   rclcpp::SensorDataQoS() e guardar fx_ = msg->k[0] e cx0_ = msg->k[2]
