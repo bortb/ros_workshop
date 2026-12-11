@@ -86,16 +86,30 @@ private:
     const double min_area = get_parameter("min_area").as_double();
     std::vector<Achado> achados;
     // TODO 4: achar os contornos externos das manchas brancas:
-    //   std::vector<std::vector<cv::Point>> contornos;
-    //   cv::findContours(mask, contornos, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+    std::vector<std::vector<cv::Point>> contornos;     // cada vetor de pontos é um contorno, o vetor externo é um vetor de contornos.
+    cv::findContours(mask, contornos, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);  //procura na máscara os contornos e guarda em contornos, só na borda de fora de cada mancha.
     //   e percorrer cada contorno c fazendo os TODO 5 a 7.
-    // TODO 5: pular o contorno se cv::contourArea(c) < min_area (ruído, cilindro muito longe).
-    // TODO 6: o centroide da mancha, pelos momentos da imagem: cv::Moments m = cv::moments(c);
-    //   cx = m.m10 / m.m00 e cy = m.m01 / m.m00 (pule se m.m00 == 0).
-    //   m00 é a área; m10 e m01 são as somas de x e de y dos pixels.
-    // TODO 7: a caixa é cv::boundingRect(c); guarde achados.push_back({cx, cy, caixa}).
-    (void)mask;
-    (void)min_area;
+    for (int i = 0; i < contornos.size(); i++){
+      std::vector<cv::Point> c = contornos[i];
+
+      // TODO 5: pular o contorno se cv::contourArea(c) < min_area (ruído, cilindro muito longe).
+      if (cv::contourArea(c) < min_area){
+        continue;
+      }
+        // TODO 6: o centroide da mancha, pelos momentos da imagem: cv::Moments m = cv::moments(c);
+        //   cx = m.m10 / m.m00 e cy = m.m01 / m.m00 (pule se m.m00 == 0).
+        //   m00 é a área; m10 e m01 são as somas de x e de y dos pixels.
+        cv::Moments m = cv::moments(c);
+        if (m.m00 == 0){
+          continue;
+        }
+          double cx = m.m10 / m.m00 ;
+          double cy = m.m01 / m.m00 ;
+
+      // TODO 7: a caixa é cv::boundingRect(c); guarde achados.push_back({cx, cy, caixa}).
+      cv::Rect caixa = cv::boundingRect(c);
+      achados.push_back({cx, cy, caixa});
+    }
     return achados;
   }
 
@@ -107,7 +121,8 @@ private:
     Detection2DArray deteccoes;
     // TODO 3: converter img para BGR numa cópia onde vamos desenhar:
     //   anotada = cv_bridge::toCvCopy(img, "bgr8")->image;  e deteccoes.header = img->header.
-    if (anotada.empty()) return;   // apague esta linha quando fizer o TODO 3
+    anotada = cv_bridge::toCvCopy(img, "bgr8")->image;
+    deteccoes.header = img->header ;
     std::string resumo;
 
     for (size_t i = 0; i < kCores.size(); ++i) {
