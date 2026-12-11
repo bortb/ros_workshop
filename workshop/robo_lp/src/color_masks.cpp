@@ -54,18 +54,29 @@ public:
 private:
   // Devolve a máscara (CV_8UC1) dos pixels de hsv dentro dos limites l.
   static cv::Mat mascara(const cv::Mat & hsv, const std::vector<int64_t> & l) {
+    
+    cv::Mat mask;
+    if (l[0] <= l[3]){ 
+      cv::inRange(hsv, cv::Scalar(l[0],l[1],l[2]), cv::Scalar(l[3],l[4],l[5]), mask);
+    }
+    else{
+      cv::Mat rangeA,rangeB;
+      cv::inRange(hsv, cv::Scalar(0,l[1],l[2]), cv::Scalar(l[3],l[4],l[5]), rangeA);
+      cv::inRange(hsv, cv::Scalar(l[0],l[1],l[2]), cv::Scalar(179,l[4],l[5]), rangeB);
+      cv::bitwise_or (rangeA, rangeB, mask);
+    }
+    return mask;
     // TODO 3: se l[0] <= l[3], um único cv::inRange(hsv, cv::Scalar(mínimos), cv::Scalar(máximos), mask).
     //   Senão (vermelho), junte duas faixas com cv::bitwise_or:
     //   H de 0 até l[3]  e  H de l[0] até 179 (S e V iguais nas duas).
-    (void)l;
-    return cv::Mat::zeros(hsv.size(), CV_8UC1);
   }
 
-  void on_image(const sensor_msgs::msg::Image::ConstSharedPtr & msg) {
-    cv::Mat hsv;
+  void on_image(const sensor_msgs::msg::Image::ConstSharedPtr & msg) {  
     // TODO 4: converter a mensagem em cv::Mat BGR com cv_bridge::toCvShare(msg, "bgr8")->image
     //   e depois para HSV com cv::cvtColor(frame, hsv, cv::COLOR_BGR2HSV).
-    if (hsv.empty()) return;   // apague esta linha quando fizer o TODO 4
+    cv::Mat hsv;
+    cv::Mat frame = cv_bridge::toCvShare(msg, "bgr8")->image ; 
+    cv::cvtColor(frame, hsv, cv::COLOR_BGR2HSV);
 
     const int k = static_cast<int>(get_parameter("kernel_size").as_int());
     const cv::Mat kernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(k, k));
