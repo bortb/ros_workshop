@@ -25,19 +25,29 @@ def generate_launch_description():
     route = Node(package='robo_lp', executable='route_mapper', parameters=[sim_time],
                  output='screen')
 
-    # TODO 1: um Node do pacote 'robo_lp', executável 'color_masks', com parameters=[sim_time]
-    #   e output='screen', guardado em masks.
-
-    # TODO 2: o mesmo para 'cylinder_detector', em detector, com os parâmetros
-    #   [sim_time, {'min_area': 200.0}].
-
-    # TODO 3: um Node do pacote 'rqt_image_view', executável 'rqt_image_view', com
-    #   arguments=['/vision/annotated'] e condition=IfCondition(rqt), para só abrir a janela
-    #   quando rqt for 'true'. Guarde em viewer.
+    # TODO 1: 
+    masks = Node(
+        package='robo_lp',
+        executable='color_masks',
+        parameters=[sim_time],
+    )
+    # TODO 2: 
+    detector = Node(
+        package='robo_lp',
+        executable='cylinder_detector',
+        parameters=[sim_time, {'min_area': 200.0}],
+    )
+    # TODO 3: 
+    viewer = Node(
+        package='rqt_image_view',
+        executable='rqt_image_view',
+        arguments=['/vision/annotated'],
+        condition=IfCondition(rqt),
+    )
 
     # Depois, acrescente masks, detector e viewer na lista abaixo.
     return LaunchDescription([
         DeclareLaunchArgument('rqt', default_value='true',
                               description='Abre o rqt_image_view em /vision/annotated'),
-        sim, route,
+        sim, route, masks, detector, viewer
     ])
