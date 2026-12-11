@@ -75,9 +75,13 @@ public:
 
     //----------------------------------------------------------------------------------------
 
-    // TODO 9 (extensão): assinar "/camera/camera_info" (sensor_msgs::msg::CameraInfo) com
-    //   rclcpp::SensorDataQoS() e guardar fx_ = msg->k[0] e cx0_ = msg->k[2]
-    //   (K = [fx 0 cx; 0 fy cy; 0 0 1], guardada por linhas em msg->k).
+        // TODO 9: guarda a distância focal (fx) e o centro óptico (cx) da câmera
+    info_sub_ = create_subscription<sensor_msgs::msg::CameraInfo>(
+      "/camera/camera_info", rclcpp::SensorDataQoS(),
+      [this](sensor_msgs::msg::CameraInfo::ConstSharedPtr msg) {
+        fx_ = msg->k[0];
+        cx0_ = msg->k[2];
+      });
   }
 
 private:
@@ -155,9 +159,11 @@ private:
         cv::circle (anotada, cv::Point(a.cx, a.cy), 4 , desenho , -1);
         std::string rotulo = cor;
 
-        // TODO 9 (extensão): com fx_ e cx0_ (do camera_info), o ângulo do cilindro em relação ao
-        //   eixo da câmera é atan2(cx0_ - a.cx, fx_) (positivo à esquerda, como o yaw do robô).
-        //   Acrescente-o em graus ao rotulo.
+                // TODO 9: ângulo do cilindro em relação à frente da câmera (positivo à esquerda)
+        if (fx_ > 0) {
+          const double graus = std::atan2(cx0_ - a.cx, fx_) * 180.0 / M_PI;
+          rotulo += " " + std::to_string(static_cast<int>(std::round(graus))) + " graus";
+        }
         cv::putText(anotada, rotulo, cv::Point(r.x, std::max(r.y - 6, 12)),
                     cv::FONT_HERSHEY_SIMPLEX, 0.5, desenho, 1);
         resumo += (resumo.empty() ? "" : ", ") + rotulo;
